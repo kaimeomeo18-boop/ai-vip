@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kitty & Melody AI Chat 🎀</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #ffe6f0;
+            background-image: radial-gradient(#ffb3d1 2px, transparent 2px);
+            background-size: 24px 24px;
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #fff0f5; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #ff85b3; border-radius: 10px; }
+        .kitty-bow { display: inline-block; animation: bounce 2s infinite; }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div id="app-container" class="w-full max-w-2xl bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border-4 border-red-300 overflow-hidden transition-all duration-300">
+        
+        <!-- Header -->
+        <div id="header-bar" class="bg-gradient-to-r from-red-400 to-pink-400 p-4 text-white flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div id="avatar-icon" class="w-12 h-12 bg-white rounded-full flex items-center justify-center text-2xl shadow-md border-2 border-pink-200">
+                    🐱🎀
+                </div>
+                <div>
+                    <h1 id="char-title" class="font-bold text-xl tracking-wide flex items-center gap-1">
+                        Hello Kitty AI <span class="kitty-bow">🎀</span>
+                    </h1>
+                    <p id="char-subtitle" class="text-xs text-pink-100">Năng động, thân thiện & thích làm bánh táo!</p>
+                </div>
+            </div>
+
+            <div class="flex bg-white/25 p-1 rounded-full">
+                <button onclick="switchTheme('kitty')" id="btn-kitty" class="px-3 py-1 rounded-full text-xs font-bold bg-white text-red-500 shadow transition">
+                    🐱 Kitty
+                </button>
+                <button onclick="switchTheme('melody')" id="btn-melody" class="px-3 py-1 rounded-full text-xs font-bold text-white hover:bg-white/20 transition">
+                    🐰 My Melody
+                </button>
+            </div>
+        </div>
+
+        <!-- Khung chat -->
+        <div id="chat-box" class="h-[460px] overflow-y-auto p-5 space-y-4 bg-gradient-to-b from-white to-pink-50/50">
+            <div class="flex items-start gap-2.5">
+                <div class="w-9 h-9 rounded-full bg-pink-200 flex items-center justify-center text-lg shrink-0 border-2 border-pink-300">
+                    🐱
+                </div>
+                <div class="bg-pink-100 text-gray-800 px-4 py-3 rounded-2xl rounded-tl-none max-w-[80%] text-sm shadow-sm border border-pink-200">
+                    Xin chào! Mình là <b>Hello Kitty</b> đây 🎀. Hôm nay bạn muốn tâm sự chuyện gì nào?
+                </div>
+            </div>
+        </div>
+
+        <!-- Khung nhập tin nhắn -->
+        <div class="p-4 bg-white border-t-2 border-pink-100 flex items-center gap-2">
+            <input type="text" id="user-input" placeholder="Nhắn gì đó thật dễ thương đi nào..." 
+                onkeypress="if(event.key === 'Enter') handleSend()"
+                class="flex-1 bg-pink-50/70 text-sm px-4 py-3 rounded-full border-2 border-pink-200 focus:outline-none focus:border-pink-400 text-gray-700 placeholder-pink-300">
+            <button onclick="handleSend()" 
+                class="bg-pink-500 hover:bg-pink-600 active:scale-95 text-white font-bold px-5 py-3 rounded-full shadow-md transition flex items-center gap-1 text-sm">
+                Gửi <span>💌</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Nhúng 2 file API riêng theo đúng thứ tự -->
+    <script src="config.js"></script>
+    <script src="api.js"></script>
+
+    <script>
+        let currentCharacter = 'kitty';
+
+        const themes = {
+            kitty: {
+                title: 'Hello Kitty AI <span class="kitty-bow">🎀</span>',
+                subtitle: 'Năng động, thân thiện & thích làm bánh táo!',
+                avatar: '🐱🎀',
+                botIcon: '🐱',
+                headerClass: 'from-red-400 to-pink-400',
+                borderClass: 'border-red-300',
+                bgPattern: '#ffe6ea',
+                dotColor: '#ff99aa',
+                systemPrompt: 'Bạn là Hello Kitty. Hãy trả lời bằng tiếng Việt thật dễ thương, thân thiện, lạc quan, dùng biểu tượng cảm xúc như 🎀, 🍎, ✨, 🐱.'
+            },
+            melody: {
+                title: 'My Melody AI <span class="kitty-bow">🌸</span>',
+                subtitle: 'Dịu dàng, ngọt ngào & thích uống trà hạnh nhân!',
+                avatar: '🐰🌸',
+                botIcon: '🐰',
+                headerClass: 'from-pink-400 to-fuchsia-400',
+                borderClass: 'border-pink-300',
+                bgPattern: '#ffe6f7',
+                dotColor: '#ff99dd',
+                systemPrompt: 'Bạn là My Melody. Hãy trả lời bằng tiếng Việt thật dịu dàng, nhẹ nhàng, quan tâm, dùng biểu tượng cảm xúc như 🌸, 🍓, 🐰, 💕.'
+            }
+        };
+
+        function switchTheme(char) {
+            currentCharacter = char;
+            const t = themes[char];
+
+            document.getElementById('char-title').innerHTML = t.title;
+            document.getElementById('char-subtitle').innerText = t.subtitle;
+            document.getElementById('avatar-icon').innerText = t.avatar;
+
+            document.getElementById('header-bar').className = `bg-gradient-to-r ${t.headerClass} p-4 text-white flex flex-wrap items-center justify-between gap-3`;
+            document.getElementById('app-container').className = `w-full max-w-2xl bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border-4 ${t.borderClass} overflow-hidden transition-all duration-300`;
+
+            document.body.style.backgroundColor = t.bgPattern;
+            document.body.style.backgroundImage = `radial-gradient(${t.dotColor} 2px, transparent 2px)`;
+
+            const btnKitty = document.getElementById('btn-kitty');
+            const btnMelody = document.getElementById('btn-melody');
+            if (char === 'kitty') {
+                btnKitty.className = 'px-3 py-1 rounded-full text-xs font-bold bg-white text-red-500 shadow transition';
+                btnMelody.className = 'px-3 py-1 rounded-full text-xs font-bold text-white hover:bg-white/20 transition';
+            } else {
+                btnMelody.className = 'px-3 py-1 rounded-full text-xs font-bold bg-white text-pink-600 shadow transition';
+                btnKitty.className = 'px-3 py-1 rounded-full text-xs font-bold text-white hover:bg-white/20 transition';
+            }
+
+            appendMessage('bot', char === 'kitty' 
+                ? 'Hihi, Hello Kitty đổi ca trực đây! Mình giúp gì được cho bạn nào? 🎀🍎' 
+                : 'Chào bạn nha~ My Melody đã sẵn sàng lắng nghe bạn rồi đây 🌸🍓');
+        }
+
+        function appendMessage(sender, text) {
+            const chatBox = document.getElementById('chat-box');
+            const wrapper = document.createElement('div');
+            
+            if (sender === 'user') {
+                wrapper.className = 'flex items-end justify-end gap-2';
+                wrapper.innerHTML = `<div class="bg-pink-500 text-white px-4 py-2.5 rounded-2xl rounded-br-none max-w-[80%] text-sm shadow-sm">${escapeHTML(text)}</div>`;
+            } else {
+                const icon = themes[currentCharacter].botIcon;
+                wrapper.className = 'flex items-start gap-2.5';
+                wrapper.innerHTML = `
+                    <div class="w-9 h-9 rounded-full bg-pink-200 flex items-center justify-center text-lg shrink-0 border-2 border-pink-300">${icon}</div>
+                    <div class="bg-pink-100 text-gray-800 px-4 py-3 rounded-2xl rounded-tl-none max-w-[80%] text-sm shadow-sm border border-pink-200 leading-relaxed whitespace-pre-wrap">${text}</div>
+                `;
+            }
+
+            chatBox.appendChild(wrapper);
+            chatBox.scrollTop = chatBox.scrollHeight;
+            return wrapper;
+        }
+
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag]));
+        }
+
+        async function handleSend() {
+            const inputEl = document.getElementById('user-input');
+            const message = inputEl.value.trim();
+            if (!message) return;
+
+            appendMessage('user', message);
+            inputEl.value = '';
+            const loadingMsg = appendMessage('bot', 'Đang suy nghĩ... ✨');
+
+            try {
+                // Gọi hàm từ file api.js
+                const reply = await callGeminiAPI(message, themes[currentCharacter].systemPrompt);
+                loadingMsg.remove();
+                appendMessage('bot', reply);
+            } catch (err) {
+                loadingMsg.remove();
+                appendMessage('bot', `Ối, có lỗi rồi: ${err.message} 😢`);
+            }
+        }
+    </script>
+</body>
+</html>
